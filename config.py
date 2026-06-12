@@ -1,0 +1,10 @@
+LLM_MODEL = "qwen3:8b"
+EMBED_MODEL = "nomic-embed-text"
+
+CHUNK_SIZE = 800
+CHUNK_OVERLAP = 100
+
+VECTOR_DB_DIR = "vector_db"
+
+TOP_K = 5
+MIN_CONTEXT_LENGTH = 500
