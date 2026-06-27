@@ -1,400 +1,208 @@
 # Personal AI Tutor
 
-A local-first Retrieval-Augmented Generation (RAG) learning platform that transforms textbooks, lecture notes, and study materials into an interactive AI tutor.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0+-009688.svg?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.35.0+-FF4B4B.svg?style=flat&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Ollama](https://img.shields.io/badge/Ollama-Local-black.svg)](https://ollama.com/)
 
-Unlike traditional AI chatbots, Personal AI Tutor grounds every answer in user-provided learning resources, reducing hallucinations and ensuring that explanations are based on authoritative study materials.
-
----
-
-## Features
-
-### Version 1 (Current)
-
-* Local-first architecture
-* PDF-based knowledge ingestion
-* Subject-based organization
-* Vector search using ChromaDB
-* Local embeddings using Ollama
-* Local LLM inference using Qwen
-* Streamlit-based web interface
-* Source-aware responses
-* Hallucination-resistant answer generation
-* Multi-subject support
-
-### Planned Features
-
-#### Version 2
-
-* Structured lesson generation
-* Topic teaching mode
-* Quiz generation
-* Answer evaluation
-* Difficulty levels
-* Learning roadmaps
-
-#### Version 3
-
-* Progress tracking
-* Mastery scoring
-* Personalized revision plans
-* Weakness detection
-* Adaptive learning paths
+A local-first, privacy-preserving Retrieval-Augmented Generation (RAG) learning platform that transforms your textbooks, lecture notes, and research papers into an interactive, local AI tutor.
 
 ---
 
-## Architecture
+## 💡 Overview
 
-```text
-PDF Textbooks
-       │
-       ▼
-Document Loader
-       │
-       ▼
-Text Chunking
-       │
-       ▼
-Ollama Embeddings
-(nomic-embed-text)
-       │
-       ▼
-ChromaDB
-(Vector Store)
-       │
-       ▼
-Retriever
-       │
-       ▼
-Qwen LLM
-(Ollama)
-       │
-       ▼
-Tutor Response
-       │
-       ▼
-Streamlit UI
+**Personal AI Tutor** allows you to learn any subject directly from authoritative textbooks and materials. By restricting LLM answers to retrieved content, it eliminates hallucinations and guarantees explanations are backed by specific page-level citations. The entire system runs **fully offline** on your local machine to keep your intellectual property private and free of external API fees.
+
+---
+
+## ✨ Features
+
+* **🔒 Privacy First**: Runs entirely on your local machine using **Ollama** and **ChromaDB**—no data ever leaves your computer.
+* **📚 Source Grounded**: Generates explanations only from retrieved passages, providing strict page citations (1-indexed matching physical book pages).
+* **🌐 Double Interface**: Access through a clean **Streamlit Web UI** or a developer-ready **FastAPI REST API**.
+* **⚡ Production Hardened**: Security guards prevent directory traversal attacks, and connectivity checks notify you if Ollama services go offline.
+* **🧹 Smart Ingestion**: Ingests multiple PDFs recursively, and prevents data duplication via safe overwrite verification prompts.
+* **🧪 Test Covered**: Built with a complete mock-based testing suite using `pytest`.
+
+---
+
+## 🛠️ Key Engineering Highlights
+
+* **Defensive Path Resolution**: Subject folder parameters are securely resolved using absolute paths and validated against root database boundaries, preventing directory traversal vulnerabilities (OWASP IDOR).
+* **Hallucination Prevention**: Integrated length-based context shields that automatically abort model requests if retrieved document data is insufficient, forcing the model to report missing information rather than hallucinating answers.
+* **Deterministic Inference**: Configured model parameter constraints (`temperature = 0`) to enforce reliable, repeatable tutoring explanations grounded strictly in textbooks.
+* **Mock-Isolated Integration Tests**: The unit testing suite decouples web API testing and core models from running instances of Ollama or Chroma, making it fast and easy to validate in continuous integration (CI) environments.
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+graph TD
+    A[PDF Textbooks] -->|PDF Loader| B[Document Parsing]
+    B -->|Recursive splitting| C[Chunks]
+    C -->|Ollama Embeddings| D[(Chroma Vector Store)]
+    
+    E[User Query] -->|UI / API| F[Retriever]
+    D -->|Similarity Search| F
+    F -->|Context + Prompt| G[Ollama Chat LLM]
+    G -->|Grounded Answer + Sources| H[Interactive Output]
 ```
 
 ---
 
-## Technology Stack
+## 📸 Screenshots
 
-### Backend
+*Streamlit UI chat page and FastAPI interactive OpenAPI documentation placeholders:*
 
-* Python 3.12
-* LangChain
-* LangChain Chroma
-* LangChain Ollama
-
-### Vector Database
-
-* ChromaDB
-
-### Embedding Model
-
-* nomic-embed-text
-
-### Language Models
-
-* Qwen3 8B
-* Qwen3 14B
-
-### User Interface
-
-* Streamlit
-
-### Document Processing
-
-* PyPDF
+| Streamlit Chat UI | FastAPI Swagger Docs |
+|:---:|:---:|
+| ![Streamlit Interface](assets/ui_screenshot.png) | ![FastAPI Docs](assets/api_screenshot.png) |
 
 ---
 
-## Project Structure
+## 🛠️ Technology Stack
+
+* **Core**: Python 3.12+, LangChain (Chroma, Ollama integrations)
+* **Databases**: ChromaDB (Vector Store)
+* **Local Models**: `nomic-embed-text` (Embeddings), `qwen3:8b` (LLM)
+* **Web Services**: Streamlit, FastAPI, Uvicorn, Pydantic (BaseSettings)
+* **Processing**: PyPDF
+
+---
+
+## 📂 Project Structure
 
 ```text
 personal-ai-tutor/
-│
-├── app.py
-├── build_index.py
-├── config.py
-├── requirements.txt
-│
-├── knowledge/
-│   ├── MachineLearning/
-│   ├── Japanese/
-│   ├── AWS/
-│   └── Mathematics/
-│
-├── vector_db/
-│
-└── .venv/
+├── src/
+│   ├── tutor/           # Core library: config, query, and path guards
+│   ├── api/             # FastAPI backend app
+│   └── ui/              # Streamlit frontend app
+├── scripts/             # CLI indexing tools
+├── tests/               # Pytest suite
+├── data/                # Local data cache (Ignored by Git)
+│   ├── knowledge/       # PDF materials organized by folder
+│   └── vector_db/       # Chroma database SQLite files
+├── docs/                # Project documentation
+│   └── project_audit.md # Technical audit report
+├── pyproject.toml       # Linter & formatter configs
+├── Dockerfile           # Multi-stage container file
+├── docker-compose.yml   # Multi-service configuration
+└── requirements.txt     # Cleaned package manifest
 ```
 
 ---
 
-## Installation
+## 🚀 Installation
 
-### Clone Repository
+### 1. Prerequisite: Set Up Ollama
+1. Download and install **Ollama** from [ollama.com](https://ollama.com).
+2. Pull the required embeddings and language models:
+   ```bash
+   ollama pull nomic-embed-text
+   ollama pull qwen3:8b
+   ```
 
-```bash
-git clone https://github.com/your-username/personal-ai-tutor.git
-
-cd personal-ai-tutor
-```
-
-### Create Virtual Environment
-
-```bash
-python -m venv .venv
-```
-
-Activate environment:
-
-#### Windows
-
-```bash
-.venv\Scripts\activate
-```
-
-#### Linux / Mac
-
-```bash
-source .venv/bin/activate
-```
+### 2. Configure Environment
+1. Clone the project repository:
+   ```bash
+   git clone https://github.com/your-username/personal-ai-tutor.git
+   cd personal-ai-tutor
+   ```
+2. Create a virtual environment:
+   ```bash
+   python -m venv .venv
+   # Activate: Windows (PowerShell): .venv\Scripts\activate | Unix: source .venv/bin/activate
+   ```
+3. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
 ---
 
-## Install Dependencies
+## 🏁 Quick Start & Ingestion
 
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## Install Ollama
-
-Download and install:
-
-https://ollama.com
-
-Verify:
-
-```bash
-ollama list
-```
-
----
-
-## Download Models
-
-### Embedding Model
-
-```bash
-ollama pull nomic-embed-text
-```
-
-### Tutor Model
-
-```bash
-ollama pull qwen3:8b
-```
-
-Optional:
-
-```bash
-ollama pull qwen3:14b
-```
-
----
-
-## Adding Learning Materials
-
-Create a subject folder:
-
+### Step 1: Add Learning Materials
+Create a subject directory under `data/knowledge` and add your PDF files:
 ```text
-knowledge/
-└── newSubject/
+data/knowledge/
+└── ML/
+    ├── foundations_of_ml.pdf
+    └── deep_learning_book.pdf
 ```
 
-Place PDF textbooks inside:
-
-```text
-knowledge/newSubject/
-```
-
----
-
-## Building the Knowledge Base
-
-Run:
-
+### Step 2: Index the Documents
+Run the indexer CLI and enter your subject directory name:
 ```bash
-python build_index.py
+python scripts/build_index.py
 ```
-
-Example:
-
-```text
-Enter subject folder path:
-knowledge/MachineLearning
-```
-
-The system will:
-
-1. Load PDFs
-2. Extract text
-3. Split text into chunks
-4. Generate embeddings
-5. Create Chroma vector database
-
-Output:
-
-```text
-Loaded 1978 pages
-Created 6012 chunks
-
-Index build complete.
-```
+*Prompt:* `Enter subject folder name or path: ML`
 
 ---
 
-## Running the Tutor
+## 🖥️ Usage Examples
 
-Launch Streamlit:
-
+### 1. Launch UI (Streamlit)
 ```bash
-streamlit run app.py
+streamlit run src/ui/app.py
+```
+*Open `http://localhost:8501` to chat, select your subject in the sidebar, and ask questions.*
+
+### 2. Launch API (FastAPI)
+```bash
+uvicorn src.api.main:app --reload
+```
+*Explore the endpoint definitions and schema docs at `http://localhost:8000/docs`.*
+
+#### Query via cURL
+```bash
+curl -X 'POST' \
+  'http://localhost:8000/ask' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "question": "Explain Bias-Variance tradeoff",
+  "subject": "ML"
+}'
 ```
 
-Open:
-
-```text
-http://localhost:8501
+#### API Response Schema
+```json
+{
+  "answer": "The bias-variance tradeoff is a key ML concept...",
+  "sources": [
+    {
+      "source": "deep_learning_book.pdf",
+      "page": 105
+    }
+  ]
+}
 ```
 
 ---
 
-## Example Usage
+## ❓ FAQ
 
-### Question Answering
+**Q: Why does the tutor reply "I do not have sufficient information"?**  
+A: To prevent hallucinations, the LLM is restricted from using outside knowledge. If the text passages retrieved from your local PDFs do not contain the answer, the LLM stops and displays this warning.
 
-```text
-What is Gradient Descent?
-```
-
-### Concept Clarification
-
-```text
-Explain Bias-Variance Tradeoff
-```
-
-### Research Learning
-
-```text
-Teach me Reinforcement Learning
-```
+**Q: Can I run this with larger or different models?**  
+A: Yes! Modify the `.env` settings or edit the values inside [src/tutor/config.py](file:///C:/Users/Porchezhian/Documents/Github%20Local/personal-ai-tutor/src/tutor/config.py) to point to other Ollama models (e.g., `qwen3:14b`, `llama3`). Ensure you `ollama pull` the model first.
 
 ---
 
-## Hallucination Prevention
+## 🗺️ Roadmap
 
-Personal AI Tutor is designed to minimize hallucinations.
-
-### Grounded Retrieval
-
-Answers are generated only from retrieved textbook content.
-
-### Source Attribution
-
-Every response includes source references.
-
-### Context Validation
-
-If insufficient evidence exists:
-
-```text
-I do not have sufficient information in the selected materials.
-```
-
-### Local Processing
-
-No data is sent to external APIs.
+* **V2**: Structured lesson outlines auto-generation, multi-subject comparisons, interactive quiz modes.
+* **V3**: Learning progress mastery scoring, adaptive roadmaps based on weakness detection.
+* **V4**: Multimodal RAG supporting image diagrams, graphs, and complex formula understanding.
 
 ---
 
-## Supported Subjects
+## 🤝 Acknowledgements
 
-Examples:
-
-```text
-Machine Learning
-Artificial Intelligence
-Mathematics
-Japanese
-AWS
-Distributed Systems
-Cybersecurity
-Cloud Computing
-Research Papers
-```
-
-Any subject supported by PDF documents can be indexed.
-
----
-
-## Future Roadmap
-
-### V2
-
-* Lesson Mode
-* Quiz Generation
-* Answer Evaluation
-* Difficulty Levels
-* Topic Roadmaps
-
-### V3
-
-* Learning Analytics
-* Progress Tracking
-* Personalized Revision
-* Knowledge Graphs
-* Adaptive Curriculum
-
-### V4
-
-* Multi-modal Learning
-* Image Understanding
-* Diagram Interpretation
-* Formula Reasoning
-* Research Assistant Mode
-
----
-
-## Motivation
-
-Modern AI systems often provide answers without grounding them in authoritative learning resources.
-
-Personal AI Tutor aims to create a trustworthy, local-first educational assistant that:
-
-* Learns from user-selected materials
-* Reduces hallucinations
-* Protects privacy
-* Supports self-directed learning
-* Operates fully offline
-
-The long-term vision is a personalized educational platform capable of teaching any subject from a curated collection of books, notes, and research papers.
-
----
-
-## License
-
-MIT License
-
----
-
-## Author
-
-Porchezhian
-
-Personal AI Tutor is an ongoing effort to build a local, privacy-preserving AI learning platform powered by Retrieval-Augmented Generation (RAG), local language models, and educational content selected by the learner.
+* [LangChain](https://github.com/langchain-ai/langchain) for standardizing LLM orchestrations.
+* [ChromaDB](https://github.com/chroma-core/chroma) for local vector indexing.
+* [Ollama](https://github.com/ollama/ollama) for lightweight, local model serving.
